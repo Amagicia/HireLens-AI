@@ -1,4 +1,5 @@
 import userModel from "../models/user.model.js";
+import blacklistTokenModel from "../models/blacklist.model.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
@@ -13,7 +14,8 @@ const cookieOptions = {
 
 /**
  * @name registerUserController
- * @description Register a new user
+ * @route POST /api/auth/register
+ * @description Register a new user, hash password, and issue JWT cookie
  * @access Public
  */
 async function registerUserController(req, res) {
@@ -78,7 +80,8 @@ async function registerUserController(req, res) {
 
 /**
  * @name loginUserController
- * @description Login an existing user
+ * @route POST /api/auth/login
+ * @description Authenticate an existing user with email and password and issue JWT cookie
  * @access Public
  */
 async function loginUserController(req, res) {
@@ -136,4 +139,38 @@ async function loginUserController(req, res) {
     }
 }
 
-export { registerUserController, loginUserController };
+/**
+ * @name logoutUserController
+ * @route GET /api/auth/logout
+ * @description Blacklist the active JWT token and clear the authentication cookie
+ * @access Private
+ */
+async function logoutUserController(req, res) {
+    try {
+        const token = req.cookies?.token;
+        if (!token) {
+            return res.status(400).json({
+                success: false,
+                message: 'You are not logged in'
+            });
+        }
+        await blacklistTokenModel.create({ token });
+
+        const { maxAge, ...clearCookieOptions } = cookieOptions;
+        res.clearCookie("token", clearCookieOptions);
+
+        return res.status(200).json({
+            success: true,
+            message: "User logged out successfully",
+            token
+        });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+            success: false,
+            message: error.message,
+        });
+    }
+}
+
+export { registerUserController, loginUserController, logoutUserController };

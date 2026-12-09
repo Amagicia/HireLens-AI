@@ -1,8 +1,7 @@
 import express from 'express';
-import { registerUserController,loginUserController } from '../controllers/auth.controller.js';
+import { registerUserController,loginUserController ,logoutUserController} from '../controllers/auth.controller.js';
 
 const router = express.Router();
-
 
 /**
  * @route POST /api/auth/register
@@ -17,4 +16,15 @@ router.post("/register",registerUserController)
  * @access Public
  */
 router.post("/login",loginUserController)
+
+
+/**
+ * @route Get /api/auth/logout
+ * @description clear token from user cokies and add the token in blacklist
+ * @access Public
+ */
+router.get("/logout",logoutUserController)
+
+
+
 export default router;
