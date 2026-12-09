@@ -71,7 +71,7 @@ async function registerUserController(req, res) {
         });
     } catch (error) {
         console.error(error);
-        return res.status(500).json({
+        return res.status(400).json({
             success: false,
             message: error.message,
         });
@@ -132,7 +132,7 @@ async function loginUserController(req, res) {
         });
     } catch (error) {
         console.error(error);
-        return res.status(500).json({
+        return res.status(400).json({
             success: false,
             message: error.message,
         });
@@ -143,7 +143,7 @@ async function loginUserController(req, res) {
  * @name logoutUserController
  * @route GET /api/auth/logout
  * @description Blacklist the active JWT token and clear the authentication cookie
- * @access Private
+ * @access Public
  */
 async function logoutUserController(req, res) {
     try {
@@ -166,11 +166,38 @@ async function logoutUserController(req, res) {
         });
     } catch (error) {
         console.error(error);
-        return res.status(500).json({
+        return res.status(400).json({
             success: false,
             message: error.message,
         });
     }
 }
+/**
+ * 
+ * @name getMeController 
+ * @description get the current user details. 
+ * @access private 
+ */
 
-export { registerUserController, loginUserController, logoutUserController };
+async function getMeController(req, res) {
+    try {
+        const user = await userModel.findById(req.user.id).select("-password");
+        
+        if (!user) {
+            return res.status(404).json({ message: 'Not found' });
+        }
+        return res.status(200).json({
+            success: true,
+            message: 'User detailed fetched Successfully',
+            data: user
+        });
+        
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+}
+export { registerUserController, loginUserController, logoutUserController ,getMeController};

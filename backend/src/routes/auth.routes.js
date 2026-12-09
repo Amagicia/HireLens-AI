@@ -1,5 +1,7 @@
 import express from 'express';
-import { registerUserController,loginUserController ,logoutUserController} from '../controllers/auth.controller.js';
+import { registerUserController,loginUserController ,logoutUserController,getMeController} from '../controllers/auth.controller.js';
+
+import authUser from "../middlewares/auth.middleware.js"
 
 const router = express.Router();
 
@@ -25,6 +27,12 @@ router.post("/login",loginUserController)
  */
 router.get("/logout",logoutUserController)
 
+/**
+- @route GET /api/auth/get-me
+- @description Get the current loggedin user
+- @access Private
+ */
 
+router.get("/get-me",authUser,getMeController)
 
 export default router;
