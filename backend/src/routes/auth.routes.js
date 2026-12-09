@@ -1,5 +1,5 @@
 import express from 'express';
-import { registerUserController } from '../controllers/auth.controller.js';
+import { registerUserController,loginUserController } from '../controllers/auth.controller.js';
 
 const router = express.Router();
 
@@ -11,4 +11,10 @@ const router = express.Router();
  */
 router.post("/register",registerUserController)
 
+/**
+ * @route POST /api/auth/login
+ * @description Login  a new user by email and password
+ * @access Public
+ */
+router.post("/login",loginUserController)
 export default router;
